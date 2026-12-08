@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سهيله طه نجيم | مدونة شخصية</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" />
+  <style>
+    :root {
+      --bg: #F7F7F2;
+      --surface: #FFFFFF;
+      --border: #E3E4D8;
+      --text: #1F261E;
+      --muted: #556153;
+      --accent: #4A6B49;
+      --accent-soft: #EDF3EC;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .border-theme { border-color: var(--border); }
+    .muted { color: var(--muted); }
+    .accent-text { color: var(--accent); }
+    .accent-bg { background-color: var(--accent); color: #FFFFFF; }
+    .accent-bg:hover { opacity: 0.92; }
+    .accent-soft { background-color: var(--accent-soft); color: var(--accent); }
+    input, textarea {
+      background-color: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    input:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed bottom-4 left-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="card border-x-0 border-t-0 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <a href="#about" id="navTitle" class="font-bold text-base truncate">سهيله طه نجيم</a>
+      <nav class="flex items-center gap-3 text-xs sm:text-sm">
+        <a href="#about" class="hover:underline hidden sm:inline">نبذة</a>
+        <a href="#articles" class="hover:underline">المقالات</a>
+        <a href="#contact" class="hover:underline">تواصل</a>
+        <button id="btnOpenCms" type="button" class="px-3 py-1.5 rounded-lg accent-bg text-xs font-semibold">لوحة التحكم</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="flex-1">
+    
+  <main class="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    <!-- Sidebar Profile & Contact -->
+    <aside class="lg:col-span-4 space-y-6">
+      <section id="about" class="card rounded-xl p-5 space-y-3">
+        <h1 id="uiName" class="text-xl sm:text-2xl font-bold"></h1>
+        <div id="uiRole" class="text-xs font-semibold accent-text"></div>
+        <div id="uiLocation" class="text-xs muted"></div>
+        <p id="uiBio" class="text-sm muted leading-relaxed pt-2 border-t border-theme"></p>
+      </section>
+
+      <section id="contact" class="card rounded-xl p-5 space-y-3">
+        <h2 class="text-base font-bold">تواصل</h2>
+        <form id="contactForm" class="space-y-2.5">
+          <input id="cName" type="text" required placeholder="الاسم" class="w-full px-3 py-2 rounded-lg text-sm" />
+          <input id="cEmail" type="email" required placeholder="البريد الإلكتروني" class="w-full px-3 py-2 rounded-lg text-sm" />
+          <textarea id="cMsg" rows="3" required placeholder="الرسالة..." class="w-full px-3 py-2 rounded-lg text-sm"></textarea>
+          <button type="submit" class="w-full py-2 rounded-lg accent-bg text-sm font-semibold">إرسال</button>
+        </form>
+      </section>
+    </aside>
+
+    <!-- Main Articles Column -->
+    <section id="articles" class="lg:col-span-8 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="text-xl font-bold">المقالات والتدوينات</h2>
+        <input id="searchInput" type="search" placeholder="بحث..." class="w-full sm:w-52 px-3 py-1.5 rounded-lg text-sm" />
+      </div>
+      <div id="catBar" class="flex flex-wrap gap-2"></div>
+      <div id="postsList" class="space-y-4"></div>
+    </section>
+  </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-theme py-5 mt-8 text-center text-xs muted">
+    © <span id="fYear">2026</span> <span id="fName">سهيله طه نجيم</span> — اليمن، ذمار
+  </footer>
+
+  <!-- Article Reader Modal -->
+  <div id="readerModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+    <div class="card rounded-xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-theme flex items-center justify-between gap-2">
+        <span id="rCat" class="text-xs px-2.5 py-0.5 rounded accent-soft font-semibold"></span>
+        <button id="btnCloseReader" type="button" class="text-sm px-2 py-1 rounded border border-theme">إغلاق</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div>
+          <h2 id="rTitle" class="text-xl sm:text-2xl font-bold"></h2>
+          <div id="rDate" class="text-xs muted mt-1"></div>
+        </div>
+        <div id="rBody" class="text-sm sm:text-base leading-loose space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PIN Login Modal (No password hint) -->
+  <div id="pinModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4">
+    <div class="card rounded-xl w-full max-w-xs p-6 space-y-4 text-center">
+      <h3 class="font-bold text-lg">دخول لوحة التحكم</h3>
+      <p class="text-xs muted">أدخل رمز المرور للمتابعة</p>
+      <form id="pinForm" class="space-y-3">
+        <input id="pinInput" type="password" required placeholder="رمز المرور" class="w-full px-3 py-2 rounded-lg text-center" />
+        <div id="pinErr" class="hidden text-xs text-red-600">رمز المرور غير صحيح</div>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2 rounded-lg accent-bg text-sm font-semibold">دخول</button>
+          <button id="btnCancelPin" type="button" class="px-3 py-2 rounded-lg border border-theme text-sm">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- CMS Dashboard Modal -->
+  <div id="cmsModal" class="hidden fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-3 sm:p-5">
+    <div class="card rounded-xl w-full max-w-3xl h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-theme flex items-center justify-between">
+        <h2 class="font-bold text-base">لوحة التحكم</h2>
+        <button id="btnCloseCms" type="button" class="text-xs px-3 py-1.5 rounded-lg border border-theme">إغلاق</button>
+      </div>
+      <div class="px-4 py-2 border-b border-theme flex gap-2 overflow-x-auto text-xs font-semibold shrink-0">
+        <button type="button" data-tab="profile" class="cms-tab px-3 py-1.5 rounded-lg accent-bg">الملف الشخصي</button>
+        <button type="button" data-tab="posts" class="cms-tab px-3 py-1.5 rounded-lg border border-theme">المقالات</button>
+        <button type="button" data-tab="messages" class="cms-tab px-3 py-1.5 rounded-lg border border-theme">الرسائل</button>
+        <button type="button" data-tab="backup" class="cms-tab px-3 py-1.5 rounded-lg border border-theme">نسخ احتياطي</button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5">
+        <!-- Profile Tab -->
+        <div id="tab-profile" class="cms-panel">
+          <form id="profileForm" class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold mb-1">الاسم</label>
+                <input id="pName" type="text" required class="w-full px-3 py-2 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">الصفة / التخصص</label>
+                <input id="pRole" type="text" required class="w-full px-3 py-2 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">الموقع</label>
+                <input id="pLocation" type="text" class="w-full px-3 py-2 rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold mb-1">رمز مرور جديد للوحة</label>
+                <input id="pPin" type="password" required minlength="3" class="w-full px-3 py-2 rounded-lg text-sm" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1">النبذة التعريفية</label>
+              <textarea id="pBio" rows="3" class="w-full px-3 py-2 rounded-lg text-sm"></textarea>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded-lg accent-bg text-sm font-semibold">حفظ البيانات</button>
+          </form>
+        </div>
+
+        <!-- Posts Tab -->
+        <div id="tab-posts" class="cms-panel hidden space-y-5">
+          <form id="postForm" class="space-y-3 pb-4 border-b border-theme">
+            <input id="postEditId" type="hidden" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <input id="postTitle" type="text" required placeholder="عنوان المقال" class="px-3 py-2 rounded-lg text-sm" />
+              <input id="postCat" type="text" required placeholder="التصنيف" class="px-3 py-2 rounded-lg text-sm" />
+            </div>
+            <input id="postExcerpt" type="text" required placeholder="ملخص قصير" class="w-full px-3 py-2 rounded-lg text-sm" />
+            <textarea id="postContent" rows="4" required placeholder="نص المقال..." class="w-full px-3 py-2 rounded-lg text-sm"></textarea>
+            <div class="flex gap-2">
+              <button type="submit" class="px-4 py-2 rounded-lg accent-bg text-xs font-semibold">حفظ / نشر المقال</button>
+              <button id="btnCancelEditPost" type="button" class="hidden px-3 py-2 rounded-lg border border-theme text-xs">إلغاء التعديل</button>
+            </div>
+          </form>
+          <div id="cmsPostsList" class="space-y-2"></div>
+        </div>
+
+        <!-- Messages Tab -->
+        <div id="tab-messages" class="cms-panel hidden space-y-3">
+          <div id="cmsMessagesList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Backup Tab -->
+        <div id="tab-backup" class="cms-panel hidden space-y-4">
+          <div class="space-y-2">
+            <div class="text-sm font-semibold">تصدير بيانات المدونة (JSON)</div>
+            <button id="btnExport" type="button" class="px-4 py-2 rounded-lg accent-bg text-xs font-semibold">تحميل نسخة احتياطية</button>
+          </div>
+          <div class="space-y-2 pt-3 border-t border-theme">
+            <div class="text-sm font-semibold">استيراد نسخة احتياطية</div>
+            <input id="importFile" type="file" accept=".json,application/json" class="text-xs p-2 rounded-lg" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      const STORAGE_KEY = 'suhaila_nujaim_blog_v1';
+      const DEFAULT_DATA = {
+        profile: {"name": "سهيله طه نجيم", "role": "طالبة تقنية — جامعة السعيدة", "location": "اليمن — ذمار", "bio": "طالبة تقنية في جامعة السعيدة، ذمار — اليمن. هذه مدونتي الشخصية البسيطة لمشاركة المقالات والملاحظات التعليمية.", "email": "", "pin": "1234"},
+        posts: [{"id": "p1", "title": "مرحباً بكم في مدونتي الشخصية", "category": "عام", "date": "2026-12-09", "excerpt": "تدوينة افتتاحية للتعريف بهذه المساحة البسيطة وما سأشاركه فيها.", "content": "أهلاً بكم في مدونتي الشخصية. سأشارك هنا تدوينات مختصرة حول دراستي في مجال التقنية بجامعة السعيدة وبعض الملاحظات اليومية المفيدة."}, {"id": "p2", "title": "خطوات عملية لتعلم أساسيات الويب", "category": "برمجة", "date": "2026-12-04", "excerpt": "كيف نبدأ ببناء صفحات ويب نظيفة وبسيطة بخطوات واضحة؟", "content": "يبدأ تعلم تطوير الويب بفهم هيكل HTML وتنسيق CSS ثم إضافة التفاعل باستخدام JavaScript.\n\nالمشاريع الصغيرة والمنتظمة هي الطريق الأسرع لاكتساب الخبرة."}],
+        messages: []
+      };
+
+      let state = loadState();
+      let activeCat = 'الكل';
+
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return clone(DEFAULT_DATA);
+          const p = JSON.parse(raw);
+          return {
+            profile: { ...DEFAULT_DATA.profile, ...(p.profile || {}) },
+            posts: Array.isArray(p.posts) ? p.posts : clone(DEFAULT_DATA.posts),
+            messages: Array.isArray(p.messages) ? p.messages : []
+          };
+        } catch (e) {
+          return clone(DEFAULT_DATA);
+        }
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+      function esc(s) {
+        return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+      }
+      function toast(msg) {
+        const box = document.getElementById('toastBox');
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-lg accent-bg text-xs font-semibold shadow';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(() => el.remove(), 2400);
+      }
+
+      function render() {
+        const p = state.profile;
+        document.title = p.name + ' | مدونة شخصية';
+        document.getElementById('navTitle').textContent = p.name;
+        document.getElementById('uiName').textContent = p.name;
+        document.getElementById('uiRole').textContent = p.role;
+        document.getElementById('uiLocation').textContent = p.location;
+        document.getElementById('uiBio').textContent = p.bio;
+        document.getElementById('fName').textContent = p.name;
+
+        const cats = ['الكل', ...Array.from(new Set(state.posts.map(x => x.category).filter(Boolean)))];
+        if (!cats.includes(activeCat)) activeCat = 'الكل';
+        document.getElementById('catBar').innerHTML = cats.map(c =>
+          `<button type="button" data-cat="${esc(c)}" class="cat-btn px-3 py-1 rounded-lg text-xs font-semibold ${c === activeCat ? 'accent-bg' : 'border border-theme'}">${esc(c)}</button>`
+        ).join('');
+
+        const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+        const filtered = state.posts.filter(post => {
+          const mCat = activeCat === 'الكل' || post.category === activeCat;
+          const mQ = !q || (post.title || '').toLowerCase().includes(q) || (post.excerpt || '').toLowerCase().includes(q);
+          return mCat && mQ;
+        });
+
+        const listEl = document.getElementById('postsList');
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="card rounded-xl p-6 text-center text-sm muted col-span-full">لا توجد مقالات مطابقة.</div>`;
+        } else {
+          listEl.innerHTML = filtered.map(post => `
+            <article class="card rounded-xl p-5 flex flex-col justify-between gap-3">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="px-2 py-0.5 rounded accent-soft font-semibold">${esc(post.category)}</span>
+                  <span class="muted">${esc(post.date)}</span>
+                </div>
+                <h3 class="font-bold text-base sm:text-lg">${esc(post.title)}</h3>
+                <p class="text-xs sm:text-sm muted leading-relaxed">${esc(post.excerpt)}</p>
+              </div>
+              <div>
+                <button type="button" data-read="${esc(post.id)}" class="text-xs font-bold accent-text hover:underline">اقرأ المقال ←</button>
+              </div>
+            </article>
+          `).join('');
+        }
+      }
+
+      function renderCms() {
+        document.getElementById('pName').value = state.profile.name || '';
+        document.getElementById('pRole').value = state.profile.role || '';
+        document.getElementById('pLocation').value = state.profile.location || '';
+        document.getElementById('pBio').value = state.profile.bio || '';
+        document.getElementById('pPin').value = state.profile.pin || '1234';
+
+        document.getElementById('cmsPostsList').innerHTML = state.posts.length === 0
+          ? `<div class="text-xs muted">لا توجد مقالات.</div>`
+          : state.posts.map(p => `
+            <div class="p-3 rounded-lg border border-theme flex items-center justify-between gap-2 text-xs">
+              <div><strong>${esc(p.title)}</strong> <span class="muted">(${esc(p.category)})</span></div>
+              <div class="flex gap-2 shrink-0">
+                <button type="button" data-edit-post="${esc(p.id)}" class="accent-text font-semibold">تعديل</button>
+                <button type="button" data-del-post="${esc(p.id)}" class="text-red-600 font-semibold">حذف</button>
+              </div>
+            </div>
+          `).join('');
+
+        document.getElementById('cmsMessagesList').innerHTML = state.messages.length === 0
+          ? `<div class="text-xs muted">لا توجد رسائل واردة بعد.</div>`
+          : state.messages.map(m => `
+            <div class="p-3 rounded-lg border border-theme space-y-1 text-xs">
+              <div class="flex justify-between"><strong>${esc(m.name)} (${esc(m.email)})</strong><span class="muted">${esc(m.date)}</span></div>
+              <p class="muted">${esc(m.msg)}</p>
+              <button type="button" data-del-msg="${esc(m.id)}" class="text-red-600 font-semibold">حذف</button>
+            </div>
+          `).join('');
+      }
+
+      document.getElementById('searchInput').addEventListener('input', render);
+      document.getElementById('catBar').addEventListener('click', e => {
+        const btn = e.target.closest('.cat-btn');
+        if (!btn) return;
+        activeCat = btn.getAttribute('data-cat');
+        render();
+      });
+
+      document.getElementById('postsList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-read]');
+        if (!btn) return;
+        const post = state.posts.find(p => p.id === btn.getAttribute('data-read'));
+        if (!post) return;
+        document.getElementById('rCat').textContent = post.category;
+        document.getElementById('rTitle').textContent = post.title;
+        document.getElementById('rDate').textContent = post.date;
+        const pars = String(post.content || '').split(/\n\s*\n/).filter(Boolean);
+        document.getElementById('rBody').innerHTML = pars.map(t => `<p>${esc(t).replace(/\n/g,'<br>')}</p>`).join('');
+        document.getElementById('readerModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseReader').addEventListener('click', () => {
+        document.getElementById('readerModal').classList.add('hidden');
+      });
+
+      document.getElementById('contactForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.messages.unshift({
+          id: 'm-' + Date.now(),
+          name: document.getElementById('cName').value.trim(),
+          email: document.getElementById('cEmail').value.trim(),
+          msg: document.getElementById('cMsg').value.trim(),
+          date: new Date().toISOString().slice(0, 10)
+        });
+        saveState();
+        e.target.reset();
+        toast('تم إرسال رسالتك بنجاح.');
+      });
+
+      document.getElementById('btnOpenCms').addEventListener('click', () => {
+        document.getElementById('pinInput').value = '';
+        document.getElementById('pinErr').classList.add('hidden');
+        document.getElementById('pinModal').classList.remove('hidden');
+      });
+      document.getElementById('btnCancelPin').addEventListener('click', () => {
+        document.getElementById('pinModal').classList.add('hidden');
+      });
+      document.getElementById('pinForm').addEventListener('submit', e => {
+        e.preventDefault();
+        if (document.getElementById('pinInput').value.trim() === (state.profile.pin || '1234')) {
+          document.getElementById('pinModal').classList.add('hidden');
+          renderCms();
+          document.getElementById('cmsModal').classList.remove('hidden');
+        } else {
+          document.getElementById('pinErr').classList.remove('hidden');
+        }
+      });
+      document.getElementById('btnCloseCms').addEventListener('click', () => {
+        document.getElementById('cmsModal').classList.add('hidden');
+        render();
+      });
+
+      document.querySelectorAll('.cms-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.getAttribute('data-tab');
+          document.querySelectorAll('.cms-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById('tab-' + t).classList.remove('hidden');
+          document.querySelectorAll('.cms-tab').forEach(b => {
+            const on = b === btn;
+            b.classList.toggle('accent-bg', on);
+            b.classList.toggle('border', !on);
+            b.classList.toggle('border-theme', !on);
+          });
+          renderCms();
+        });
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', e => {
+        e.preventDefault();
+        state.profile = {
+          ...state.profile,
+          name: document.getElementById('pName').value.trim(),
+          role: document.getElementById('pRole').value.trim(),
+          location: document.getElementById('pLocation').value.trim(),
+          bio: document.getElementById('pBio').value.trim(),
+          pin: document.getElementById('pPin').value.trim() || '1234'
+        };
+        saveState();
+        render();
+        toast('تم حفظ الملف الشخصي.');
+      });
+
+      function resetPostForm() {
+        document.getElementById('postForm').reset();
+        document.getElementById('postEditId').value = '';
+        document.getElementById('btnCancelEditPost').classList.add('hidden');
+      }
+      document.getElementById('btnCancelEditPost').addEventListener('click', resetPostForm);
+      document.getElementById('postForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const editId = document.getElementById('postEditId').value;
+        const data = {
+          title: document.getElementById('postTitle').value.trim(),
+          category: document.getElementById('postCat').value.trim(),
+          excerpt: document.getElementById('postExcerpt').value.trim(),
+          content: document.getElementById('postContent').value.trim()
+        };
+        if (editId) {
+          const i = state.posts.findIndex(x => x.id === editId);
+          if (i >= 0) state.posts[i] = { ...state.posts[i], ...data };
+        } else {
+          state.posts.unshift({ id: 'p-' + Date.now(), date: new Date().toISOString().slice(0, 10), ...data });
+        }
+        resetPostForm();
+        saveState();
+        render();
+        renderCms();
+        toast('تم حفظ المقال.');
+      });
+
+      document.getElementById('cmsModal').addEventListener('click', e => {
+        const ep = e.target.closest('[data-edit-post]');
+        if (ep) {
+          const p = state.posts.find(x => x.id === ep.getAttribute('data-edit-post'));
+          if (!p) return;
+          document.getElementById('postEditId').value = p.id;
+          document.getElementById('postTitle').value = p.title;
+          document.getElementById('postCat').value = p.category;
+          document.getElementById('postExcerpt').value = p.excerpt;
+          document.getElementById('postContent').value = p.content;
+          document.getElementById('btnCancelEditPost').classList.remove('hidden');
+          return;
+        }
+        const dp = e.target.closest('[data-del-post]');
+        if (dp) {
+          state.posts = state.posts.filter(x => x.id !== dp.getAttribute('data-del-post'));
+          saveState(); render(); renderCms(); toast('تم حذف المقال.');
+          return;
+        }
+        const dm = e.target.closest('[data-del-msg]');
+        if (dm) {
+          state.messages = state.messages.filter(x => x.id !== dm.getAttribute('data-del-msg'));
+          saveState(); renderCms(); toast('تم حذف الرسالة.');
+        }
+      });
+
+      document.getElementById('btnExport').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'suhaila-nujaim-blog-backup.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('importFile').addEventListener('change', e => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = () => {
+          try {
+            const parsed = JSON.parse(String(r.result || '{}'));
+            if (parsed.profile && Array.isArray(parsed.posts)) {
+              state = { ...clone(DEFAULT_DATA), ...parsed };
+              saveState(); render(); renderCms(); toast('تم استيراد البيانات.');
+            }
+          } catch (err) { toast('ملف غير صالح.'); }
+        };
+        r.readAsText(f);
+      });
+
+      document.getElementById('fYear').textContent = new Date().getFullYear();
+      render();
+    })();
+  </script>
+</body>
+</html>
